@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EES4725 — Basys 3 Audio System Telemetry</title>
+<style>
+  :root {
+    --bg: #0b1018;
+    --panel: #131b27;
+    --border: #253247;
+    --text: #e8eef7;
+    --muted: #8ea0b8;
+    --blue: #003d7c;
+    --blue-hi: #2b7de9;
+    --orange: #ef7c00;
+    --green: #22c55e;
+    --cyan: #22d3ee;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 20px;
+    line-height: 1.4;
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; }
+  header {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 18px;
+  }
+  .brand h1 { font-size: 20px; font-weight: 700; letter-spacing: 0.4px; }
+  .brand h1 span { color: var(--orange); }
+  .brand p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .controls { display: flex; gap: 10px; align-items: center; }
+  button {
+    background: var(--panel); color: var(--text); border: 1px solid var(--border);
+    padding: 8px 14px; border-radius: 6px; font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: 0.15s;
+  }
+  button:hover { border-color: var(--orange); }
+  button.primary { background: var(--orange); color: #0b1018; border-color: var(--orange); }
+  button.primary:hover { filter: brightness(1.08); }
+  .status { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #475569; }
+  .dot.on { background: var(--green); box-shadow: 0 0 8px var(--green); }
+  .dot.sim { background: var(--orange); box-shadow: 0 0 8px var(--orange); }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 14px;
+  }
+  .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); }
+  .val { font-size: 26px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .val.orange { color: var(--orange); }
+  .val.cyan { color: var(--cyan); }
+  .val.green { color: var(--green); }
+  .sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .led-strip {
+    display: grid; grid-template-columns: repeat(16, 1fr); gap: 4px; margin-top: 10px;
+  }
+  .led {
+    height: 12px; border-radius: 3px; background: #1d2738; border: 1px solid #2b384e;
+    transition: background 0.05s;
+  }
+  .led.g { background: #22c55e; border-color: #4ade80; }
+  .led.y { background: #eab308; border-color: #facc15; }
+  .led.r { background: #ef4444; border-color: #f87171; }
+  .led.pk { background: #ffffff; border-color: #ffffff; }
+  .chart-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+    padding: 16px; margin-bottom: 16px;
+  }
+  .chart-head {
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;
+  }
+  canvas { width: 100%; height: 280px; display: block; background: #070b11; border-radius: 6px; }
+  .fsm-row {
+    display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; margin-top: 10px;
+  }
+  .fsm-pill {
+    text-align: center; padding: 6px 4px; border-radius: 5px; font-size: 11px;
+    background: #0d1420; border: 1px solid var(--border); color: var(--muted);
+  }
+  .fsm-pill.active {
+    background: var(--blue); border-color: var(--orange); color: #fff; font-weight: 700;
+  }
+  footer { font-size: 11px; color: var(--muted); text-align: center; margin-top: 14px; }
+  @media (max-width: 780px) {
+    .grid { grid-template-columns: repeat(2, 1fr); }
+    .fsm-row { grid-template-columns: repeat(5, 1fr); }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <h1>BASYS 3 <span>AUDIO SYSTEM</span></h1>
+      <p>EES4725 Digital Circuits &amp; FPGA Design &middot; NUSRI Suzhou &middot; Guo Jiacheng &amp; Ou Yang &middot; Instructor: Dr. Chua Dingjuan</p>
+    </div>
+    <div class="controls">
+      <div class="status"><span class="dot" id="dot"></span><span id="statusText">Disconnected</span></div>
+      <button id="btnSim">Preview Sim</button>
+      <button class="primary" id="btnConn">Connect USB-UART</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <div class="card">
+      <div class="label">Active Mode</div>
+      <div class="val orange" id="vMode">S1 HOME</div>
+      <div class="sub" id="vFlags">Enable SW15 or Settings &rarr; UART TX</div>
+    </div>
+    <div class="card">
+      <div class="label">Peak Frequency</div>
+      <div class="val cyan" id="vFreq">0 Hz</div>
+      <div class="sub">256-pt Radix-2 FFT (post-filter)</div>
+    </div>
+    <div class="card">
+      <div class="label">Volume / Peak</div>
+      <div class="val green" id="vVol">0 / 16</div>
+      <div class="sub" id="vPeak">Peak hold: 0 &middot; Vpp: 0</div>
+    </div>
+    <div class="card">
+      <div class="label">Frame Rate</div>
+      <div class="val" id="vFps">0 Hz</div>
+      <div class="sub">115,200 baud &middot; 8N1 &middot; 61 B/frame</div>
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-head">
+      <span class="label">48-Band Log Spectrum (16-Band Switch Filter Reflected Live)</span>
+      <span class="label">0 Hz &rarr; 5 kHz (10 kHz decimated)</span>
+    </div>
+    <canvas id="spec" width="960" height="280"></canvas>
+    <div class="led-strip" id="leds"></div>
+  </div>
+
+  <div class="card">
+    <div class="label">System FSM (S0 &ndash; S9)</div>
+    <div class="fsm-row" id="fsmRow"></div>
+  </div>
+
+  <footer>TX-only WebSerial telemetry viewer (use Chrome or Edge). No host control signals are sent back to the FPGA.</footer>
+</div>
+
+<script>
+const STATES = [
+  ["S0", "BOOT"], ["S1", "HOME"], ["S2", "VU METER"], ["S3", "SPECTRUM"], ["S4", "SCOPE"],
+  ["S5", "FIRE & ICE"], ["S6", "CONTRA"], ["S7", "BIN CALC"], ["S8", "SETTINGS"], ["S9", "ABOUT"]
+];
+
+const fsmRow = document.getElementById("fsmRow");
+const pills = STATES.map(([code, name]) => {
+  const el = document.createElement("div");
+  el.className = "fsm-pill";
+  el.textContent = `${code} ${name}`;
+  fsmRow.appendChild(el);
+  return el;
+});
+
+const ledBox = document.getElementById("leds");
+const ledEls = Array.from({ length: 16 }, () => {
+  const el = document.createElement("div");
+  el.className = "led";
+  ledBox.appendChild(el);
+  return el;
+});
+
+const canvas = document.getElementById("spec");
+const ctx = canvas.getContext("2d");
+const dot = document.getElementById("dot");
+const statusText = document.getElementById("statusText");
+const vMode = document.getElementById("vMode");
+const vFlags = document.getElementById("vFlags");
+const vFreq = document.getElementById("vFreq");
+const vVol = document.getElementById("vVol");
+const vPeak = document.getElementById("vPeak");
+const vFps = document.getElementById("vFps");
+
+let bands = new Uint8Array(48);
+let state = { fsm: 1, sub: 0, flags: 0, vol: 0, peak: 0, hz: 0, vpp: 0 };
+let frames = 0;
+setInterval(() => { vFps.textContent = `${frames} Hz`; frames = 0; }, 1000);
+
+function barColor(v) {
+  const t = v / 31;
+  if (t < 0.35) return `rgb(${Math.round(40 + t*200)}, ${Math.round(110 + t*300)}, 245)`;
+  if (t < 0.7)  return `rgb(${Math.round(239)}, ${Math.round(124 + (t-0.35)*300)}, 20)`;
+  return `rgb(255, ${Math.round(220 - (t-0.7)*400)}, 70)`;
+}
+
+function render() {
+  const w = canvas.width, h = canvas.height;
+  ctx.fillStyle = "#070b11";
+  ctx.fillRect(0, 0, w, h);
+
+  ctx.strokeStyle = "#162030";
+  ctx.lineWidth = 1;
+  for (let i = 1; i < 4; i++) {
+    const y = (h * i) / 4;
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+  }
+  for (let g = 1; g < 16; g++) {
+    const x = (w * g) / 16;
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+  }
+
+  const bw = w / 48;
+  for (let i = 0; i < 48; i++) {
+    const v = bands[i];
+    const bh = (v / 31) * (h - 24);
+    ctx.fillStyle = barColor(v);
+    ctx.fillRect(i * bw + 2, h - 18 - bh, bw - 4, bh);
+  }
+
+  ctx.fillStyle = "#64748b";
+  ctx.font = "10px monospace";
+  ctx.textAlign = "center";
+  for (let g = 0; g < 16; g++) {
+    ctx.fillText(`SW${15 - g}`, (g + 0.5) * (w / 16), h - 5);
+  }
+
+  const sInfo = STATES[state.fsm] || [`S${state.fsm}`, "UNKNOWN"];
+  vMode.textContent = `${sInfo[0]} ${sInfo[1]}`;
+  const fList = [];
+  if (state.flags & 8) fList.push("TEST TONE");
+  if (state.flags & 2) fList.push("HOLD");
+  if (state.flags & 1) fList.push("BORDER");
+  vFlags.textContent = fList.length ? fList.join(" · ") : "Live mic input";
+  vFreq.textContent = `${state.hz} Hz`;
+  vVol.textContent = `${state.vol} / 16`;
+  vPeak.textContent = `Peak hold: ${state.peak} · Vpp: ${state.vpp}`;
+
+  pills.forEach((p, idx) => p.classList.toggle("active", idx === state.fsm));
+  ledEls.forEach((el, idx) => {
+    const on = idx < state.vol;
+    const isPk = state.peak > 0 && idx === state.peak - 1 && !on;
+    el.className = "led" + (isPk ? " pk" : on ? (idx < 5 ? " g" : idx < 11 ? " y" : " r") : "");
+  });
+}
+
+function handlePacket(pkt) {
+  let x = 0;
+  for (let i = 0; i < 60; i++) x ^= pkt[i];
+  if (x !== pkt[60]) return;
+  const b2 = pkt[2], b3 = pkt[3];
+  state.fsm = (b2 >> 4) & 0x0F;
+  state.sub = (b2 >> 2) & 0x03;
+  state.flags = ((b3 >> 6) & 0x03) << 2 | (b2 & 0x03);
+  state.vol = b3 & 0x1F;
+  state.peak = pkt[4] & 0x1F;
+  const bcd = (pkt[6] << 8) | pkt[7];
+  state.hz = ((bcd >> 12) & 0xF) * 1000 + ((bcd >> 8) & 0xF) * 100 + ((bcd >> 4) & 0xF) * 10 + (bcd & 0xF);
+  state.vpp = ((pkt[8] & 0x0F) << 8) | pkt[9];
+  for (let i = 0; i < 48; i++) bands[i] = pkt[12 + i] & 0x1F;
+  frames++;
+  render();
+}
+
+let simTimer = null;
+let port = null, reader = null;
+
+document.getElementById("btnSim").onclick = () => {
+  if (simTimer) {
+    clearInterval(simTimer); simTimer = null;
+    dot.className = "dot"; statusText.textContent = "Disconnected";
+    return;
+  }
+  let t = 0;
+  dot.className = "dot sim"; statusText.textContent = "Simulated Preview";
+  simTimer = setInterval(() => {
+    t += 0.12;
+    const pkBand = Math.round(10 + 8 * Math.sin(t * 0.5));
+    for (let i = 0; i < 48; i++) {
+      const d = Math.abs(i - pkBand);
+      bands[i] = Math.min(31, Math.max(0, Math.round(28 * Math.exp(-d * d / 5) + 3 * Math.random())));
+    }
+    state.fsm = 3;
+    state.vol = Math.min(16, Math.max(1, Math.round(8 + 6 * Math.sin(t * 1.1))));
+    state.peak = Math.max(state.vol, Math.min(16, state.vol + 2));
+    state.hz = Math.round(220 + pkBand * 42);
+    state.vpp = state.vol * 180;
+    state.flags = 8;
+    frames++;
+    render();
+  }, 40);
+};
+
+document.getElementById("btnConn").onclick = async () => {
+  if (!("serial" in navigator)) {
+    alert("WebSerial requires Chrome or Edge on desktop.");
+    return;
+  }
+  if (simTimer) { clearInterval(simTimer); simTimer = null; }
+  try {
+    if (reader) { await reader.cancel(); reader = null; }
+    if (port) { await port.close(); port = null; dot.className = "dot"; statusText.textContent = "Disconnected"; return; }
+    port = await navigator.serial.requestPort();
+    await port.open({ baudRate: 115200 });
+    dot.className = "dot on"; statusText.textContent = "Connected (115,200)";
+    reader = port.readable.getReader();
+    const buf = [];
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      for (const byte of value) {
+        buf.push(byte);
+        while (buf.length >= 2 && (buf[0] !== 0xAA || buf[1] !== 0x55)) buf.shift();
+        if (buf.length >= 61) {
+          handlePacket(buf.splice(0, 61));
+        }
+      }
+    }
+  } catch (e) {
+    dot.className = "dot"; statusText.textContent = "Disconnected";
+  }
+};
+
+render();
+</script>
+</body>
+</html>

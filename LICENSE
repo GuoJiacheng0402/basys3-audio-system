@@ -1,0 +1,23 @@
+Copyright (c) 2026 Guo Jiacheng and Ou Yang
+
+This work is licensed under the Creative Commons
+Attribution-NonCommercial-ShareAlike 4.0 International License (CC BY-NC-SA 4.0).
+
+Summary: https://creativecommons.org/licenses/by-nc-sa/4.0/
+Legal code: https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode
+
+Attribution (required for any copy or adaptation, see Section 3 of the legal code):
+
+  Title:   Basys 3 Audio System
+  Authors: Guo Jiacheng and Ou Yang
+  Source:  https://github.com/GuoJiacheng0402/basys3-audio-system
+  License: CC BY-NC-SA 4.0
+  Changes: state whether you modified the work, and what you changed
+
+Files not covered by this license:
+
+  src/drivers/Oled_Display.v    BSD-3-Clause, Copyright (c) 2017 Joel Holdsworth
+                                (license text in the file header)
+  src/drivers/Audio_Capture.v   course-provided starter module (EES4725 / EE2026)
+  mem/nusri_logo.mem            NUS / NUSRI emblem, all rights reserved by the
+                                National University of Singapore
