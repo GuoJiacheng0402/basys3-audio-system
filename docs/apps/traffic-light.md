@@ -1,6 +1,6 @@
 # Traffic Light Controller (S11)
 
-This app is the other great textbook machine: a traffic-light controller for a crossing of street A (north-south) and street B (east-west), each with its own car sensor (`TA`, `TB`). It is a four-state Moore machine, and it doubles as the smallest FSMD on the board: one state register for control, one timer as the datapath.
+This app is the other great textbook machine: a traffic-light controller for a crossing of street A (north-south) and street B (east-west), each with its own car sensor (`TA`, `TB`). It is a four-state Moore machine, and it doubles as the smallest FSMD on the board: one state register for control, one timer as the datapath. The four states and their transitions follow the traffic-light example in EES4725 Lecture 6 (Dr. Chua Dingjuan); the timer length, fast mode and OLED drawing are our additions.
 
 <img src="../img/s11_tlc.png" width="384" alt="Traffic light screen with TB set and street A turning yellow">
 

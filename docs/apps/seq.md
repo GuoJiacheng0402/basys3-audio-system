@@ -1,6 +1,6 @@
 # Sequence Detector (S10)
 
-This app is the classic textbook sequence detector: you type a stream of bits on the buttons, and the machine raises its output `Z` every time the pattern `1011` appears, with overlaps allowed. It is the cleanest Moore machine on the board: five states, one input bit, one output bit, and a tiny datapath that only records history and counts detections.
+This app is the classic textbook sequence detector: you type a stream of bits on the buttons, and the machine raises its output `Z` every time the pattern `1011` appears, with overlaps allowed. It is the cleanest Moore machine on the board: five states, one input bit, one output bit, and a tiny datapath that only records history and counts detections. The idea comes from the "robotic snail" exercise in the EES4725 sequential-logic practice questions (after Harris & Harris, Example 3.7); this version looks for `1011` instead and adds the button input, the counter and the live state diagram.
 
 <img src="../img/s10_seq.png" width="384" alt="Sequence detector screen after typing 1 1 0 1 1, sitting in S4">
 
