@@ -8,7 +8,7 @@
 [![Timing](https://img.shields.io/badge/Timing-WNS%20%2B0.126%20ns-22c55e?style=flat-square)](#resource-utilization--timing)
 [![License](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-64748b?style=flat-square)](LICENSE)
 
-Developed for **EES4725: Digital Circuits and FPGA Design** (December 2026) at the **National University of Singapore (Suzhou) Research Institute (NUSRI)** by **Guo Jiacheng** and **Ou Yang** (Instructor: **Dr. Chua Dingjuan**).
+Developed for **EES4725: Digital Circuits and FPGA Design** (December 2026) at the **National University of Singapore (Suzhou) Research Institute (NUSRI)** by **Guo Jiacheng** (Instructor: **Dr. Chua Dingjuan**).
 
 ---
 
@@ -227,15 +227,17 @@ python3 scripts/img_to_rgb565_mem.py path/to/logo.png mem/nusri_logo.mem
 
 ---
 
-## Authors
+## Author
 
-Built by **[Guo Jiacheng](https://github.com/GuoJiacheng0402)** and **Ou Yang** for **EES4725: Digital Circuits and FPGA Design** (December 2026) at **NUSRI**, taught by **Dr. Chua Dingjuan**. The sister repo [basys3-sound-display-lab](https://github.com/GuoJiacheng0402/basys3-sound-display-lab) covers the course-manual 3.2–3.3 starter labs with closed-loop simulation and teaching notes — read it first. If you are currently taking this course, use this repository as reference and study material; submitted work must be your own, per course rules.
+Built by **[Guo Jiacheng](https://github.com/GuoJiacheng0402)** for **EES4725: Digital Circuits and FPGA Design** (December 2026) at **NUSRI**, taught by **Dr. Chua Dingjuan**. The sister repo [basys3-sound-display-lab](https://github.com/GuoJiacheng0402/basys3-sound-display-lab) covers the course-manual 3.2–3.3 starter labs with closed-loop simulation and teaching notes — read it first. If you are currently taking this course, use this repository as reference and study material; submitted work must be your own, per course rules.
+
+Course group member: Ou Yang
 
 ---
 
 ## AI Disclosure
 
-During development, Anthropic's Claude Opus 5.5 model assisted with coding (RTL, testbenches, and simulation scripts), code review, and state-diagram drawing. The documentation text was drafted by Moonshot AI's Kimi model from outlines provided by the authors. System design, on-board testing, and all final decisions were made by the two authors, who take full responsibility for everything in this repository.
+During development, Anthropic's Claude Opus 5.5 model assisted with coding (RTL, testbenches, and simulation scripts), code review, and state-diagram drawing. The documentation text was drafted by Moonshot AI's Kimi model from outlines provided by the author. System design, on-board testing, and all final decisions were made by the author, who takes full responsibility for everything in this repository.
 
 ---
 
